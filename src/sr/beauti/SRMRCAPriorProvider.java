@@ -13,7 +13,7 @@ import beast.base.inference.MCMC;
 import beast.base.inference.State;
 import beast.base.inference.StateNode;
 import beast.base.inference.StateNodeInitialiser;
-//import beastfx.app.beauti.PriorListInputEditor;
+import beastfx.app.beauti.PriorListInputEditor;
 import beastfx.app.beauti.PriorProvider;
 import beastfx.app.inputeditor.BeautiDoc;
 import sr.evolution.sranges.StratigraphicRange;
@@ -65,7 +65,7 @@ public class SRMRCAPriorProvider implements PriorProvider {
 
         List<Distribution> selectedPlugins = new ArrayList<>();
         selectedPlugins.add(prior);
-        //PriorListInputEditor.addCollapsedID(prior.getID());
+        PriorListInputEditor.addCollapsedID(prior.getID());
         return selectedPlugins;
     }
 	
