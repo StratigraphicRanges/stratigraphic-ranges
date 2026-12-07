@@ -95,12 +95,6 @@
 
         <mergepoint id='aux-tipdates-panels'/>
 
-        <panel spec='BeautiPanelConfig' panelname="Starting tree" tiptext="Specify the starting tree"
-            path='init'
-            hasPartitions="none" icon='6.png.x' forceExpansion='TRUE'
-            isVisible='true'
-        />
-
         <panel spec='BeautiPanelConfig' panelname="Site Model" tiptext="Site model and substitution model specifications"
             path='siteModel'
             hasPartitions="SiteModel" icon='3.png.x' forceExpansion='TRUE'

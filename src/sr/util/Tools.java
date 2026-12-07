@@ -98,9 +98,9 @@ public class Tools {
 
     public static boolean checkRangeConsistency(String firstOccurrenceID, String lastOccurrenceID) {
         if (getAge(firstOccurrenceID).compareTo(getAge(lastOccurrenceID))<=0) {
-            return true;
-        } else {
             return false;
+        } else {
+            return true;
         }
     }
 

@@ -238,7 +238,9 @@ public class StratigraphicRangeDialog extends DialogPane {
             return;
         }
 
-        listOfSR.getItems().add(new StratigraphicRange(rangeID.getText(), new Taxon(firstOccurrenceID.getText()), new Taxon(lastOccurrenceID.getText())));
+        StratigraphicRange sr_ = SRBeautiUtil.createSRange(rangeID.getText(), firstOccurrenceID.getText(), lastOccurrenceID.getText());
+
+        listOfSR.getItems().add(sr_);
     }
 
     void editSR() {
@@ -271,9 +273,8 @@ public class StratigraphicRangeDialog extends DialogPane {
         sr.taxonLastOccurrenceInput.get().setID(lastOccurrenceID.getText());
         */
 
-        Taxon t1 = new Taxon(firstOccurrenceID.getText());
-        Taxon t2 = new Taxon(lastOccurrenceID.getText());
-        StratigraphicRange sr_ = new StratigraphicRange(rangeID.getText(), t1, t2);
+        StratigraphicRange sr_ = SRBeautiUtil.createSRange(rangeID.getText(), firstOccurrenceID.getText(), lastOccurrenceID.getText());
+
         listOfSR.getItems().set(idx,sr_);
     }
 

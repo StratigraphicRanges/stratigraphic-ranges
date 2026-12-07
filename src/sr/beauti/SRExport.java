@@ -34,7 +34,7 @@ public class SRExport {
       ONECOL, MULTICOL
     };
 
-    private String exportFileName = "sranges.txt";
+    private String exportFileName = "sranges_export.txt";
 
     void exportFile (List<StratigraphicRange> sranges) throws Exception {
         String userHome = System.getProperty("user.home");
@@ -44,10 +44,11 @@ public class SRExport {
         if (Files.exists(exportFile)) {
 
             // show yes/no popup
-            Alert alert = new Alert( Alert.AlertType.CONFIRMATION, "Export file already exist, overwrite existing file ?", ButtonType.YES, ButtonType.NO);
+            Alert alert = new Alert( Alert.AlertType.CONFIRMATION, "Export file already exist ("+exportFile+"),\noverwrite existing file ?", ButtonType.YES, ButtonType.NO);
             alert.setTitle("Confirm Action");
             alert.setHeaderText(null); // Removes the default "Confirmation" header box
             Optional<ButtonType> result = alert.showAndWait();
+
             if (result.isPresent() && result.get() == ButtonType.YES) {
                 Files.deleteIfExists(exportFile);
             } else {
@@ -65,6 +66,13 @@ public class SRExport {
                 writer.write(sr.getID() + "\t" + sr.getFirstOccurrenceID() + "\t" + sr.getLastOccurrenceID());
                 writer.newLine();
             }
+
+            // show export confirmation popup
+            Alert alert = new Alert( Alert.AlertType.INFORMATION, "Export complete. File location: "+exportFile, ButtonType.OK);
+            alert.setTitle("Information");
+            alert.setHeaderText(null); // Removes the default "Confirmation" header box
+            Optional<ButtonType> result = alert.showAndWait();
+
         } catch (IOException e) {
             e.printStackTrace();
         }

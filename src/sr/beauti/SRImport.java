@@ -135,7 +135,8 @@ public class SRImport {
                 String minAge = minAge(ageListFirst);
                 String maxAge = maxAge(ageListLast);
 
-                StratigraphicRange sr = new StratigraphicRange(taxon+"_range", new Taxon(taxon+"_"+minAge), new Taxon(taxon+"_"+maxAge));
+                StratigraphicRange sr = SRBeautiUtil.createSRange(taxon+"_range", taxon+"_"+minAge, taxon+"_"+maxAge);
+
                 SRs.add(sr);
             }
         }
@@ -173,7 +174,9 @@ public class SRImport {
                 // <range_name>             <first>                <last>
                 // Spheniscus_muizoni_range Spheniscus_muizoni_9.1 Spheniscus_muizoni_9.1
 
-                SRs.add(new StratigraphicRange(strs[0],new Taxon(strs[1]),new Taxon(strs[2])));
+                StratigraphicRange sr = SRBeautiUtil.createSRange(strs[0], strs[1], strs[2]);
+
+                SRs.add(sr);
 
                 line = br.readLine();
             }
