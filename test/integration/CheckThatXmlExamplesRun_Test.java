@@ -1,5 +1,7 @@
 package integration;
 
+import java.io.IOException;
+
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.Files;
@@ -32,10 +34,12 @@ public class CheckThatXmlExamplesRun_Test  {
     String input_dir;
 
     {
-        // make sure output goes to test directory
-        File testDir =  new File(OUTPUT_DIR);
-        if (!testDir.exists()) {
-            testDir.mkdir();
+        //create test output directory
+        Path path = Paths.get(OUTPUT_DIR);
+        try {
+            Files.createDirectories(path);
+        } catch (IOException e) {
+            e.printStackTrace();
         }
         System.setProperty("file.name.prefix", OUTPUT_DIR+"/");
 
