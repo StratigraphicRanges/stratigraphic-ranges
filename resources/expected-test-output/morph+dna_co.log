@@ -122,25 +122,25 @@
 #                    <firstOccurrence id="Marplesornis_novaezealandiae" spec="beast.base.evolution.alignment.Taxon"/>
 #                    <lastOccurrence idref="Marplesornis_novaezealandiae"/>
 #                </stratigraphicRange>
-#                <stratigraphicRange id="StratigraphicRange" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange1" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange2" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange3" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange4" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange5" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange6" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange7" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange8" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange9" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange10" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange11" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange12" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange13" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange14" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange15" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange16" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange17" spec="sr.evolution.sranges.StratigraphicRange"/>
-#                <stratigraphicRange id="StratigraphicRange18" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Aptenodytes_forsteri" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Aptenodytes_patagonicus" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Pygoscelis_antarctica" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Pygoscelis_papua" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Pygoscelis_adeliae" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Megadyptes_antipodes" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Eudyptes_chrysocome" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Eudyptes_chrysolophus" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Eudyptes_filholi" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Eudyptes_moseleyi" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Eudyptes_pachyrhynchus" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Eudyptes_robustus" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Eudyptes_schlegeli" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Eudyptes_sclateri" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Eudyptula_minor" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Spheniscus_demersus" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Spheniscus_magellanicus" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Spheniscus_humboldti" spec="sr.evolution.sranges.StratigraphicRange"/>
+#                <stratigraphicRange id="Spheniscus_mendiculus" spec="sr.evolution.sranges.StratigraphicRange"/>
 #                <trait id="dateTrait.t:tree" spec="beast.base.evolution.tree.TraitSet" traitname="date-backward" value="                 Aptenodytes_forsteri = 0.0,                 Aptenodytes_patagonicus = 0.0,                 Pygoscelis_antarctica = 0.0,                 Pygoscelis_papua = 0.0,                 Pygoscelis_adeliae = 0.0,                 Megadyptes_antipodes = 0.0,                 Eudyptes_chrysocome = 0.0,                 Eudyptes_chrysolophus = 0.0,                 Eudyptes_filholi = 0.0,                 Eudyptes_moseleyi = 0.0,                 Eudyptes_pachyrhynchus = 0.0,                 Eudyptes_robustus = 0.0,                 Eudyptes_schlegeli = 0.0,                 Eudyptes_sclateri = 0.0,                 Eudyptula_minor = 0.0,                 Spheniscus_demersus = 0.0,                 Spheniscus_magellanicus = 0.0,                 Spheniscus_humboldti = 0.0,                 Spheniscus_mendiculus = 0.0,                 Madrynornis_mirandus = 10.0,                 Spheniscus_urbinai_first = 9.0,                 Spheniscus_urbinai_last = 6.0,                 Spheniscus_megaramphus_first = 10,                 Spheniscus_megaramphus_last = 7.52,                 Spheniscus_muizoni = 9.05,                 Pygoscelis_grandis_first = 6.0,                 Pygoscelis_grandis_last = 3.0,                 Marplesornis_novaezealandiae = 5.1">
 #                    <taxa id="TaxonSet.penguins" spec="beast.base.evolution.alignment.TaxonSet">
 #                    </taxa>
