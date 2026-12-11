@@ -275,19 +275,19 @@
         -->
 
         <!-- jsy -->
-        <jar jarfile="${build-lib}/beastlabs.jar" basedir="/home/bob/workspace/BEASTLabs/build" />
-        <jar jarfile="${build-lib}/sa.jar" basedir="/home/bob/workspace/sampled-ancestors/build" />
-        <jar jarfile="${build-lib}/beast2.jar" basedir="/home/bob/workspace/beast2/build" />
+        <jar jarfile="${build-lib}/beastlabs.jar" basedir="/home/bob/workspace2o/BEASTLabs/build" />
+        <jar jarfile="${build-lib}/sa.jar" basedir="/home/bob/workspace2o/sampled-ancestors/build" />
+        <jar jarfile="${build-lib}/beast2.jar" basedir="/home/bob/workspace2o/beast2/build" />
 
         <!-- jsy -->
-        <jar jarfile="${build-lib}/beastfx.jar" basedir="/home/bob/workspace/BeastFX/build" />
+        <jar jarfile="${build-lib}/beastfx.jar" basedir="/home/bob/workspace2o/BeastFX/build" />
 
         <!-- jsy -->
         <copy todir="${build-lib}">
-            <fileset dir="/home/bob/workspace/beast2/lib" includes="*.jar"/>
+            <fileset dir="/home/bob/workspace2o/beast2/lib" includes="*.jar"/>
         </copy>
         <copy todir="${build-lib}">
-            <fileset dir="/home/bob/workspace/BEASTLabs/lib" includes="*.jar"/>
+            <fileset dir="/home/bob/workspace2o/BEASTLabs/lib" includes="*.jar"/>
         </copy>
 
         <javac
