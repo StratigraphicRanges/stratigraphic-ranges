@@ -43,7 +43,7 @@ public class SRImport {
         }
 
         for (StratigraphicRange sr:sranges) {
-            if (!Tools.checkRangeConsistency(sr.getFirstOccurrenceID(), sr.getLastOccurrenceID())) {
+            if (!SRDate.checkRangeConsistency(sr.getFirstOccurrenceID(), sr.getLastOccurrenceID())) {
                 throw new Exception("Age inconsistency detected. First occurrence is older than last occurrence ("+sr.getID()+")");
             }
         }

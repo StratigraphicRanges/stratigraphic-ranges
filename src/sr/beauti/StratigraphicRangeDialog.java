@@ -231,7 +231,7 @@ public class StratigraphicRangeDialog extends DialogPane {
             return;
         }
 
-        if (!Tools.checkRangeConsistency(firstOccurrenceID.getText(), lastOccurrenceID.getText())) {
+        if (!SRDate.checkRangeConsistency(firstOccurrenceID.getText(), lastOccurrenceID.getText())) {
 
             Alert.showMessageDialog(null, "Creation failed: age inconsistency detected. First occurrence is older than last occurrence ("+rangeID.getText()+")");
 
@@ -250,7 +250,7 @@ public class StratigraphicRangeDialog extends DialogPane {
             return;
         }
         
-        if (!Tools.checkRangeConsistency(firstOccurrenceID.getText(), lastOccurrenceID.getText())) {
+        if (!SRDate.checkRangeConsistency(firstOccurrenceID.getText(), lastOccurrenceID.getText())) {
 
             Alert.showMessageDialog(null, "Update failed: age inconsistency detected in the new values. First occurrence is older than last occurrence ("+rangeID.getText()+")");
 

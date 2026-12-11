@@ -5,6 +5,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import java.util.Optional;
+
 import beast.base.evolution.alignment.Taxon;
 import beast.base.evolution.alignment.TaxonSet;
 import beast.base.evolution.tree.Tree;
@@ -21,6 +25,7 @@ import sr.evolution.tree.RandomSRangeTree;
 import sr.evolution.tree.SRTree;
 import sr.math.distributions.SRMRCAPrior;
 
+import beast.base.evolution.tree.TraitSet;
 
 public class SRMRCAPriorProvider implements PriorProvider {
 
@@ -36,9 +41,26 @@ public class SRMRCAPriorProvider implements PriorProvider {
 	public List<Distribution> createDistribution(BeautiDoc doc) {
     	SRMRCAPrior prior = new SRMRCAPrior();
         try {
-            prior.treeInput.setValue(getTree(doc), prior);
+            SRTree srtree = getTree(doc);
+            prior.treeInput.setValue(srtree, prior);
 
-            ArrayList<StratigraphicRange> stratigraphicRanges = deepcopy(getStratigraphicRanges(prior));
+            ArrayList<StratigraphicRange> stratigraphicRanges = deepcopy(getStratigraphicRanges(srtree));
+
+            if (!existTipDates(srtree)) {
+                Alert alert = new Alert( Alert.AlertType.INFORMATION, "Tip dates are not set. Enable tip dates in Tree tab", ButtonType.OK);
+                alert.setTitle("Information");
+                alert.setHeaderText(null); // Removes the default "Confirmation" header box
+                Optional<ButtonType> result = alert.showAndWait();
+
+                List<Distribution> selectedPlugins = new ArrayList<>();
+                return selectedPlugins;
+            }
+
+            TraitSet traitset = getTipDates(srtree);
+            SRDate.init(traitset);
+
+            //debug
+            //SRDate.test("Perudyptes_devriesi_41.0");
 
             StratigraphicRangeDialog dlg = new StratigraphicRangeDialog(stratigraphicRanges, getTaxa(prior, doc), doc);
             if (!dlg.showDialog()) {
@@ -96,8 +118,7 @@ public class SRMRCAPriorProvider implements PriorProvider {
         return tset;
     }
 
-    private ArrayList<StratigraphicRange> getStratigraphicRanges(SRMRCAPrior prior) {
-        SRTree srtree = (SRTree) prior.treeInput.get();
+    private ArrayList<StratigraphicRange> getStratigraphicRanges(SRTree srtree) {
         ArrayList<StratigraphicRange> stratigraphicRanges = (ArrayList<StratigraphicRange>) srtree.stratigraphicRangeInput.get();
 
         //debug
@@ -167,6 +188,20 @@ public class SRMRCAPriorProvider implements PriorProvider {
         }
 
         return rtree;
+    }
+
+    private boolean existTipDates(SRTree srtree) {
+        List<TraitSet> traitsets = (List<TraitSet>) srtree.m_traitList.get();
+        return (traitsets.size()>0);
+    }
+
+    private TraitSet getTipDates(SRTree srtree) {
+        List<TraitSet> traitsets = (List<TraitSet>) srtree.m_traitList.get();
+        TraitSet traitset = traitsets.get(0);
+        
+        traitset.initAndValidate();
+        
+        return traitset;
     }
 
     ArrayList<StratigraphicRange> deepcopy(ArrayList<StratigraphicRange> SRs) {
