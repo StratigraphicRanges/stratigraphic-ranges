@@ -1,5 +1,7 @@
 package sr.beauti;
 
+import beast.base.core.Description;
+
 import javafx.stage.FileChooser;
 
 import java.util.HashMap;
@@ -17,12 +19,19 @@ import sr.evolution.sranges.StratigraphicRange;
 
 import sr.util.Tools;
 
+@Description("Contains SR import functions.")
 public class SRImport {
 
     public enum SRImportFileFormat {
       ONECOL, MULTICOL
     };
 
+    /**
+     * Import stratigraphic ranges from text file.
+     *
+     * @return stratigraphic ranges list
+     * @throws Exception
+     */
     List<StratigraphicRange> importFile () throws Exception {
         String file_ = null;
 
@@ -51,6 +60,13 @@ public class SRImport {
         return sranges;
     }
 
+    /**
+     * Import stratigraphic ranges from one column file.
+     *
+     * @param file_ source file
+     * @return stratigraphic ranges list
+     * @throws Exception
+     */
     List<StratigraphicRange> importSRFromOneColumnFile(String file_) throws Exception {
         HashMap<String, ArrayList> firstSRanges = new HashMap<String, ArrayList>();
         HashMap<String, ArrayList> lastSRanges = new HashMap<String, ArrayList>();
@@ -110,13 +126,17 @@ public class SRImport {
 
         SRs = buildSRFromOneColumnFormat(firstSRanges,lastSRanges);
 
-        //debug
-        //System.out.println("mydeb101 => "+firstSRanges.toString());
-        //System.out.println("mydeb101 => "+lastSRanges.toString());
-
         return SRs;
     }
 
+    /**
+     * Stratigraphic ranges import helper.
+     *
+     * @param firstSRanges first SRanges list
+     * @param lastSRanges last SRanges list
+     * @return stratigraphic ranges list
+     * @throws Exception
+     */
     List<StratigraphicRange> buildSRFromOneColumnFormat(HashMap<String, ArrayList> firstSRanges, HashMap<String, ArrayList> lastSRanges) throws Exception {
         List<StratigraphicRange> SRs = new ArrayList<>();
 
@@ -144,18 +164,37 @@ public class SRImport {
         return SRs;
     }
 
+    /**
+     * Compute maximum age
+     *
+     * @param ageList 
+     * @return maximum age
+     */
     String maxAge(ArrayList ageList) {
         Collections.sort(ageList);
         String maxAge = (String) ageList.get(ageList.size() - 1);
         return maxAge;
     }
 
+    /**
+     * Compute minimum age
+     *
+     * @param ageList
+     * @return minimum age
+     */
     String minAge(ArrayList ageList) {
         Collections.sort(ageList);
         String minAge = (String) ageList.get(0);
         return minAge;
     }
 
+    /**
+     * Import SRanges from multicolumn file.
+     *
+     * @param file_ file to import
+     * @return stratigraphic ranges list
+     * @throws Exception
+     */
     List<StratigraphicRange> importSRFromMultiColumnFile(String file_) throws Exception {
         HashMap firstSRanges = new HashMap();
         HashMap lastSRanges = new HashMap();
@@ -184,12 +223,15 @@ public class SRImport {
             br.close();
         }
 
-        //debug
-        //System.out.println("mydeb102 => "+SRs.toString());
-
         return SRs;
     }
 
+    /**
+     * Show file chooser
+     *
+     * @return file to import
+     * @throws Exception
+     */
     String selectFile() throws Exception {
         FileChooser fc = new FileChooser();
         fc.setTitle("Select file to import");
@@ -205,6 +247,12 @@ public class SRImport {
         return file.getPath();
     }
 
+    /**
+     * Determine if file format is multicolum or one-column.
+     * @param file_ file to be imported
+     * @return file format
+     * @throws Exception
+     */
     SRImportFileFormat determineSRImportFileFormat(String file_) throws Exception {
         BufferedReader br = new BufferedReader(new FileReader(file_));
 

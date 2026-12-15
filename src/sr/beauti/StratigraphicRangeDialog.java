@@ -1,5 +1,6 @@
 package sr.beauti;
-//package beastfx.app.inputeditor;
+
+import beast.base.core.Description;
 
 import sr.util.Tools;
 
@@ -67,6 +68,7 @@ import beast.base.core.BEASTObject;
 import sr.evolution.sranges.StratigraphicRange;
 
 
+@Description("Contains GUI code for the SR prior editor.")
 public class StratigraphicRangeDialog extends DialogPane {
     public boolean isOK = false;
     String id;
@@ -79,7 +81,6 @@ public class StratigraphicRangeDialog extends DialogPane {
     TextField firstOccurrenceID;
     TextField lastOccurrenceID;
 
-
     TextField filterEntry;
 
     ListView<Taxon> listOfTaxon;
@@ -90,12 +91,18 @@ public class StratigraphicRangeDialog extends DialogPane {
     VBox box;
     BeautiDoc doc;
 
+    /**
+     * C'tor (initialise class members)
+     *
+     * @param stratigraphicRanges list of actual stratigraphic range
+     * @param tset list of taxon
+     * @param doc
+     */
     public StratigraphicRangeDialog(ArrayList<StratigraphicRange> stratigraphicRanges, Set<Taxon> tset, BeautiDoc doc) {
 
         _stratigraphicRanges = stratigraphicRanges;
         this.doc = doc;
 
-        // create components
         box = FXUtils.newVBox();
         setBoxStyle(box);
 
@@ -117,22 +124,26 @@ public class StratigraphicRangeDialog extends DialogPane {
         box.getChildren().add(createBtnsBar());
         box.getChildren().add(createTaxonSelectorPanel());
 
-        //box.getChildren().add(new Separator());
-        //box.add(createCancelOKButtons());
-
         getChildren().add(box);
         int size = UIManager.getFont("Label.font").getSize();
         setPrefSize(600 * size / 13, 600 * size / 13);
-        //setPrefSize(400 * size / 13, 600 * size / 13);
         //setModal(true);
     }
 
+    /**
+     * @return dialog exit status (ok, cancelled)
+     */
     public boolean showDialog() {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setDialogPane(this);
         dialog.setResizable(true);
  
         getButtonTypes().addAll(Alert.OK_CANCEL_OPTION);
+
+        //prevent triggering 'ok' button when hitting 'enter' key
+        Button okButton = (Button) this.lookupButton(ButtonType.OK);
+        okButton.setDefaultButton(false);
+
         dialog.setTitle("Stratigraphic range editor");      
 
         ThemeProvider.loadStyleSheet(this.getScene());
@@ -149,14 +160,13 @@ public class StratigraphicRangeDialog extends DialogPane {
         return isOK;
     }
 
+    /**
+     * Create SR list component
+     */
     ListView createListOfSR () {
         listOfSR.setId("listOfSR");
         listOfSR.setMinSize(250,100);
         //listOfSR.setPrefSize(200,100);
-
-        //debug
-        //listOfSR.getItems().add(new StratigraphicRange("a_b_range", new Taxon("a_b_9.9"), new Taxon("a_b_9.9")));
-        //listOfSR.getItems().add(new StratigraphicRange("c_d_range", new Taxon("c_d_0.9"), new Taxon("c_d_0.9")));
 
         listOfSR.getSelectionModel().selectedItemProperty().addListener(new ChangeListener<StratigraphicRange>() {
 
@@ -196,6 +206,9 @@ public class StratigraphicRangeDialog extends DialogPane {
         return listOfSR;
     }
 
+    /**
+     * Create SR list panel
+     */
     Pane createListOfSRPanel () {
         VBox myvbox = FXUtils.newVBox();
         setBoxStyle(myvbox);
@@ -204,30 +217,36 @@ public class StratigraphicRangeDialog extends DialogPane {
         label.setMinSize(200,20);
         myvbox.getChildren().add(label);        
 
-        /*
-        Separator separator1 = new Separator();
-        myvbox.getChildren().add(separator1);
-        */
-
         myvbox.getChildren().add(createListOfSR());
 
         return myvbox;
     }
 
+    /**
+     * Fill SR details
+     */
     public void setDetails(StratigraphicRange sr) {
         rangeID.setText(sr.getID());
         firstOccurrenceID.setText(sr.getFirstOccurrenceID());
         lastOccurrenceID.setText(sr.getLastOccurrenceID());
     }
 
+    /**
+     * Clear SR details
+     */
     public void clearDetails() {
         rangeID.setText("");
         firstOccurrenceID.setText("");
         lastOccurrenceID.setText("");
     }
 
+    /**
+     * Create SR
+     */
     void createSR() {
         if( (rangeID.getText().length()<1) || (firstOccurrenceID.getText().length()<1) || (lastOccurrenceID.getText().length()<1) ) {
+            Alert.showMessageDialog(null, "Creation failed: some values are missing");
+
             return;
         }
 
@@ -243,6 +262,9 @@ public class StratigraphicRangeDialog extends DialogPane {
         listOfSR.getItems().add(sr_);
     }
 
+    /**
+     * Change SR values
+     */
     void editSR() {
         if( (rangeID.getText().length()<1) || (firstOccurrenceID.getText().length()<1) || (lastOccurrenceID.getText().length()<1) ) {
             Alert.showMessageDialog(null, "Update failed: some values are missing");
@@ -265,31 +287,17 @@ public class StratigraphicRangeDialog extends DialogPane {
             return;
         }
 
-        //non working version
-        /*
-        StratigraphicRange sr = listOfSR.getItems().get(idx);
-        sr.setID(rangeID.getText());
-        sr.taxonFirstOccurrenceInput.get().setID(firstOccurrenceID.getText());
-        sr.taxonLastOccurrenceInput.get().setID(lastOccurrenceID.getText());
-        */
-
         StratigraphicRange sr_ = SRBeautiUtil.createSRange(rangeID.getText(), firstOccurrenceID.getText(), lastOccurrenceID.getText());
 
         listOfSR.getItems().set(idx,sr_);
     }
 
+    /**
+     * Create details panel
+     */
     Pane createDetailsBox() {
         HBox hbox10 = FXUtils.newHBox();
         setBoxStyle(hbox10);
-
-        Label label22 = new Label("Range details");
-        label22.setMinSize(200,20);
-        String cssLayout = """
-            -fx-font-weight: bold;
-            """;
-        label22.setStyle(cssLayout);
-        //hbox10.getChildren().add(label22);        
-
 
         VBox vbox44 = FXUtils.newVBox();
         setBoxStyle(vbox44);
@@ -336,6 +344,9 @@ public class StratigraphicRangeDialog extends DialogPane {
         return vbox45;
     }
 
+    /**
+     * Show boxes border (used for debug)
+     */
     void setBoxStyle(Pane box) {
 
         // from stackoverflow.com/questions/33626858/add-border-around-vbox-in-javafx
@@ -349,6 +360,9 @@ public class StratigraphicRangeDialog extends DialogPane {
         //box.setStyle(cssLayout);
     }
 
+    /**
+     * Create main layout
+     */
     Pane createLayout1 () {
         HBox hbox2 = FXUtils.newHBox();
         setBoxStyle(hbox2);
@@ -360,11 +374,13 @@ public class StratigraphicRangeDialog extends DialogPane {
         hbox2.getChildren().add(separator2);
 
         hbox2.getChildren().add(createDetailsBox());
-        //hbox2.getChildren().add(createFilterBox());
 
         return hbox2;
     }
 
+    /**
+     * Create taxon list component
+     */
     ListView<Taxon> createTaxonSelector() {
 
         listOfTaxon.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
@@ -410,6 +426,9 @@ public class StratigraphicRangeDialog extends DialogPane {
         return listOfTaxon;
     }
 
+    /**
+     * Create taxon list panel
+     */
     Pane createTaxonSelectorPanel() {
         HBox hbox = FXUtils.newHBox();
         setBoxStyle(hbox);
@@ -427,12 +446,14 @@ public class StratigraphicRangeDialog extends DialogPane {
         //box.getChildren().add(scroller);
 
         hbox.getChildren().add(box);        
-
         hbox.getChildren().add(createTaxonBtns());        
 
         return hbox;
     }
 
+    /**
+     * Create taxon panel's buttons
+     */
     Pane createTaxonBtns() {
         VBox vbox = FXUtils.newVBox();
         vbox.setMinSize(140,30);
@@ -483,6 +504,9 @@ public class StratigraphicRangeDialog extends DialogPane {
         return vbox;
     }
 
+    /**
+     * Create SR panel's buttons
+     */
     Pane createBtnsBar() {
         VBox vbox = FXUtils.newVBox();
         setBoxStyle(vbox);
@@ -564,5 +588,4 @@ public class StratigraphicRangeDialog extends DialogPane {
 
         return vbox;
     }
-
 }

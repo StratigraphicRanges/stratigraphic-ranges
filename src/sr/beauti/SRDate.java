@@ -1,43 +1,53 @@
 package sr.beauti;
 
+import beast.base.core.Description;
+
 import beast.base.evolution.tree.TraitSet;
 
+@Description("Contains SR beauti package age related functions.")
 class SRDate {
     public static TraitSet traitset;
 
+    /**
+     * @param ts
+     */
     public static void init(TraitSet ts) {
         traitset = ts;
     }
 
+    /**
+     * @param firstOccurrenceID
+     * @param lastOccurrenceID
+     * @return true if range is consistent, false otherwise.
+     */
     public static boolean checkRangeConsistency(String firstOccurrenceID, String lastOccurrenceID) {
 
-        if (getAge(firstOccurrenceID).compareTo(getAge(lastOccurrenceID))<0) {
+        if (getAge(firstOccurrenceID) < getAge(lastOccurrenceID)) {
             return false;
         } else {
             return true;
         }
     }
 
-    public static String getAge(String id) {
-        String age = traitset.getStringValue(id);
-        //Double age = traitset.getValue(id);
+    /**
+     * @param id taxon ID
+     * @return age
+     */
+    public static Double getAge(String id) {
+        Double age = traitset.getValue(id);
         return age;
     }
 
-    public static void test(String id) {
+    /**
+     * Shows difference between getStringValue() and getValue() methods
+     *
+     * @param id
+     */
+    public static void test_traitset_methods(String id) {
         String age_s = traitset.getStringValue(id);
         Double age_d = traitset.getValue(id);
 
         System.out.println("age_s => "+age_s);
         System.out.println("age_d => "+age_d);
     }
-
-    /* obsolete
-    // a_b_12.23 => 12.23
-    public static String getAge(String id) {
-        int i = id.lastIndexOf("_");
-        String age = id.substring(i+1);
-        return age;
-    }
-    */
 }

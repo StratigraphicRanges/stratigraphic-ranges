@@ -1,5 +1,7 @@
 package sr.beauti;
 
+import beast.base.core.Description;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -27,26 +29,31 @@ import sr.math.distributions.SRMRCAPrior;
 
 import beast.base.evolution.tree.TraitSet;
 
+@Description("Contains SR beauti I/O functions (used by SR prior editor).")
 public class SRMRCAPriorProvider implements PriorProvider {
 
+    /**
+    * this override prevent the prior to show in priors list
+    * (when clicking '+ Add Prior' to add a new prior)
+    */
 	@Override
 	public boolean canProvidePrior(BeautiDoc doc) {
-        //FIXME
-
-        //this is to not appear in the '+'/add prior provider list popup
 		return false;
 	}
 
+	/**
+	 * Perform SR related I/O and show dialog editor
+	 */
 	@Override
 	public List<Distribution> createDistribution(BeautiDoc doc) {
-    	SRMRCAPrior prior = new SRMRCAPrior();
+        SRTree srtree = getTree(doc);
+        RandomSRangeTree randomtree = getRandomTree(doc);
+
         try {
-            SRTree srtree = getTree(doc);
-            prior.treeInput.setValue(srtree, prior);
 
             ArrayList<StratigraphicRange> stratigraphicRanges = deepcopy(getStratigraphicRanges(srtree));
 
-            if (!existTipDates(srtree)) {
+            if (!srtree.hasDateTrait()) {
                 Alert alert = new Alert( Alert.AlertType.INFORMATION, "Tip dates are not set. Enable tip dates in Tree tab", ButtonType.OK);
                 alert.setTitle("Information");
                 alert.setHeaderText(null); // Removes the default "Confirmation" header box
@@ -56,34 +63,27 @@ public class SRMRCAPriorProvider implements PriorProvider {
                 return selectedPlugins;
             }
 
-            TraitSet traitset = getTipDates(srtree);
+            TraitSet traitset = srtree.getDateTrait();
             SRDate.init(traitset);
 
-            //debug
-            //SRDate.test("Perudyptes_devriesi_41.0");
-
-            StratigraphicRangeDialog dlg = new StratigraphicRangeDialog(stratigraphicRanges, getTaxa(prior, doc), doc);
+            StratigraphicRangeDialog dlg = new StratigraphicRangeDialog(stratigraphicRanges, getTaxa(srtree, doc), doc);
             if (!dlg.showDialog()) {
                 return null;
             }
 
-            setStratigraphicRanges(stratigraphicRanges, prior);
+            setStratigraphicRanges(stratigraphicRanges, srtree, randomtree);
 
-            //FIXME
-            setStratigraphicRanges_RANDOMTREE(stratigraphicRanges, doc);
-
-            /*
-            // this sets up the type
-            prior.distInput.setValue(new OneOnX(), prior);
-            // this removes the parametric distribution
-            prior.distInput.setValue(null, prior);
-
-            Logger logger = (Logger) doc.pluginmap.get("tracelog");
-            logger.loggersInput.setValue(prior, logger);
-            */
         } catch (Exception e) {
             System.out.println("Error occured during sRanges edition: "+e);
         }
+
+        SRMRCAPrior prior = new SRMRCAPrior();
+        prior.treeInput.setValue(srtree, prior);
+
+        // this sets up the type
+        //prior.distInput.setValue(new OneOnX(), prior);
+        // this removes the parametric distribution
+        //prior.distInput.setValue(null, prior);
 
         List<Distribution> selectedPlugins = new ArrayList<>();
         selectedPlugins.add(prior);
@@ -91,14 +91,23 @@ public class SRMRCAPriorProvider implements PriorProvider {
         return selectedPlugins;
     }
 	
+	/**
+	 * Get label
+	 */
 	@Override
 	public String getDescription() {
 		return "Stratigraphic Ranges MRCA prior";
 	}
 
-    private Set<Taxon> getTaxa(SRMRCAPrior prior, BeautiDoc doc) {
+    /**
+     * Get list of taxa
+     *
+     * @param tree
+     * @param doc
+     * @return list of taxon
+     */
+    private Set<Taxon> getTaxa(SRTree tree, BeautiDoc doc) {
         Set<Taxon> tset = new HashSet<>();
-        Tree tree = prior.treeInput.get();
         String [] taxa = null;
         if (tree.m_taxonset.get() != null) {
         	try {
@@ -106,10 +115,10 @@ public class SRMRCAPriorProvider implements PriorProvider {
         		set.initAndValidate();
             	taxa = set.asStringList().toArray(new String[0]);
         	} catch (Exception e) {
-            	taxa = prior.treeInput.get().getTaxaNames();
+            	taxa = tree.getTaxaNames();
 			}
         } else {
-        	taxa = prior.treeInput.get().getTaxaNames();
+        	taxa = tree.getTaxaNames();
         }
         
         for (String taxon : taxa) {
@@ -118,28 +127,23 @@ public class SRMRCAPriorProvider implements PriorProvider {
         return tset;
     }
 
+    /**
+     * Retrieve Sranges
+     *
+     * @param srtree
+     * @return list of stratigraphic range
+     */
     private ArrayList<StratigraphicRange> getStratigraphicRanges(SRTree srtree) {
         ArrayList<StratigraphicRange> stratigraphicRanges = (ArrayList<StratigraphicRange>) srtree.stratigraphicRangeInput.get();
-
-        //debug
-        /*
-        for (StratigraphicRange s : stratigraphicRanges) {
-            System.out.println("mydeb101 => "+s);
-            System.out.println("mydeb102 => "+s.getID());
-            System.out.println("mydeb104 => "+s.taxonFirstOccurrenceInput); 
-            System.out.println("mydeb105 => "+s.taxonFirstOccurrenceInput.get());
-
-            Taxon tf = s.taxonFirstOccurrenceInput.get();
-            Taxon tl = s.taxonLastOccurrenceInput.get();
-
-            System.out.println("mydeb106 => "+tf);
-            System.out.println("mydeb107 => "+tl);
-        }
-        */
-
         return stratigraphicRanges;
     }
 
+    /**
+     * Retrieve tree
+     *
+     * @param doc
+     * @return tree
+     */
     SRTree getTree(BeautiDoc doc) {
         SRTree srtree = null;
 
@@ -151,32 +155,38 @@ public class SRMRCAPriorProvider implements PriorProvider {
                 trees.add((Tree) node);
             }
         }
-        assert trees.size() == 1; //fixme: what if tree are not linked
+        assert trees.size() == 1; //tree should have been linked at this stage, so we expect only one tree in the list
         srtree = (SRTree) trees.get(0);
 
         return srtree;
     }
 
-    private void setStratigraphicRanges(ArrayList<StratigraphicRange> stratigraphicRanges, SRMRCAPrior prior) {
-        SRTree srtree = (SRTree) prior.treeInput.get();
+    /**
+     * Save Sranges in the tree and in the random tree
+     *
+     * @param stratigraphicRanges
+     * @param srtree
+     * @param randomtree
+     */
+    private void setStratigraphicRanges(ArrayList<StratigraphicRange> stratigraphicRanges, SRTree srtree, RandomSRangeTree randomtree) {
 
         srtree.stratigraphicRangeInput.get().clear();
-
         for (StratigraphicRange sr : stratigraphicRanges) {
             srtree.stratigraphicRangeInput.get().add(sr);
         }
-    }
-
-    private void setStratigraphicRanges_RANDOMTREE(ArrayList<StratigraphicRange> stratigraphicRanges, BeautiDoc doc) {
-        RandomSRangeTree randomtree = getRandomTree(doc);
 
         randomtree.stratigraphicRangeInput.get().clear();
-
         for (StratigraphicRange sr : stratigraphicRanges) {
             randomtree.stratigraphicRangeInput.get().add(sr);
         }
     }
 
+    /**
+     * Get random tree
+     *
+     * @param doc
+     * @return random tree
+     */
     RandomSRangeTree getRandomTree(BeautiDoc doc) {
         RandomSRangeTree rtree = null;
 
@@ -190,29 +200,17 @@ public class SRMRCAPriorProvider implements PriorProvider {
         return rtree;
     }
 
-    private boolean existTipDates(SRTree srtree) {
-        List<TraitSet> traitsets = (List<TraitSet>) srtree.m_traitList.get();
-        return (traitsets.size()>0);
-    }
-
-    private TraitSet getTipDates(SRTree srtree) {
-        List<TraitSet> traitsets = (List<TraitSet>) srtree.m_traitList.get();
-        TraitSet traitset = traitsets.get(0);
-        
-        traitset.initAndValidate();
-        
-        return traitset;
-    }
-
+    /**
+     * Male a separate copy of Sranges
+     *
+     * @param SRs Sranges to be copied
+     * @return Sranges copy
+     */
     ArrayList<StratigraphicRange> deepcopy(ArrayList<StratigraphicRange> SRs) {
 
         ArrayList<StratigraphicRange> stratigraphicRanges = new ArrayList<StratigraphicRange>();
 
         for (StratigraphicRange sr : SRs) {
-
-            //note: null pointer exception when using this
-            //Taxon tf = new Taxon(sr.taxonFirstOccurrenceInput.get().getID());
-            //Taxon tl = new Taxon(sr.taxonLastOccurrenceInput.get().getID());
 
             Taxon tf = new Taxon(sr.getFirstOccurrenceID());
             Taxon tl = new Taxon(sr.getLastOccurrenceID());

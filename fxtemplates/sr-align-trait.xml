@@ -65,8 +65,8 @@
 
 
             <prior id='ClockPrior.c:$(n)' x='@clockRate.c:$(n)'>
-                <distr spec="beast.base.inference.distribution.Uniform" upper='Infinity'/>
-                </prior>
+                <Gamma name="distr" alpha="0.01" beta="100.0"/>
+            </prior>
             <prior id='MutationRatePrior.s:$(n)' x='@mutationRate.s:$(n)'>
                 <distr spec="OneOnX"/>
             </prior>

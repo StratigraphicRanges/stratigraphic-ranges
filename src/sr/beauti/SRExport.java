@@ -1,5 +1,7 @@
 package sr.beauti;
 
+import beast.base.core.Description;
+
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -28,6 +30,7 @@ import sr.evolution.sranges.StratigraphicRange;
 
 import sr.util.Tools;
 
+@Description("Contains SR export functions.")
 public class SRExport {
 
     public enum SRImportFileFormat {
@@ -36,6 +39,12 @@ public class SRExport {
 
     private String exportFileName = "sranges_export.txt";
 
+    /**
+     * Export stratigraphic ranges to text file.
+     *
+     * @param sranges
+     * @throws Exception
+     */
     void exportFile (List<StratigraphicRange> sranges) throws Exception {
         String userHome = System.getProperty("user.home");
         Path homePath = Path.of(userHome);
@@ -46,7 +55,7 @@ public class SRExport {
             // show yes/no popup
             Alert alert = new Alert( Alert.AlertType.CONFIRMATION, "Export file already exist ("+exportFile+"),\noverwrite existing file ?", ButtonType.YES, ButtonType.NO);
             alert.setTitle("Confirm Action");
-            alert.setHeaderText(null); // Removes the default "Confirmation" header box
+            alert.setHeaderText(null); //removes the default "Confirmation" header box
             Optional<ButtonType> result = alert.showAndWait();
 
             if (result.isPresent() && result.get() == ButtonType.YES) {
