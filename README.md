@@ -167,6 +167,15 @@ Clone the following repositories:
 - https://github.com/CompEvol/sampled-ancestors.git (8190f50c0e8efb9aed64f025cc9620cc0c4d770e)
 - https://github.com/jugne/stratigraphic-ranges (HEAD)
 
+Edit _build.xml_ file check if paths below fit your environment (in _junit_ task of _test_ target).
+
+```
+<pathelement path="${user.home}/.beast/2.7/SA/lib/SA.v2.1.1.jar"/>
+<pathelement path="${user.home}/.beast/2.7/MM/lib/MM.addon.jar"/>
+
+<pathelement path="${user.home}/.beast/2.7/BEAST.base/lib/BEAST.base.jar"/>
+```
+
 ### Tests execution
 
 ```

@@ -294,7 +294,6 @@
 
                 <pathelement path="${user.home}/.beast/2.7/SA/lib/SA.v2.1.1.jar"/>
                 <pathelement path="${user.home}/.beast/2.7/MM/lib/MM.addon.jar"/>
-                <pathelement path="${user.home}/.beast/2.7/sRanges/lib/SRanges.v0.1.0.jar"/>
 
                 <pathelement path="${user.home}/.beast/2.7/BEAST.base/lib/BEAST.base.jar"/>
             </classpath>
