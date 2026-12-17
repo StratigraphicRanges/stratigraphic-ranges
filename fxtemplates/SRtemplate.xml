@@ -1,0 +1,206 @@
+<beast version='2.0'
+    namespace='beastfx.app.beauti:beastfx.app.inputeditor:beast.pkgmgmt
+       :beast.base.core:beast.base.inference:beast.base.evolution.branchratemodel
+       :beast.base.evolution.speciation:beast.base.evolution.tree.coalescent
+       :beast.base.util:beast.base.math:beast.evolution.nuc:beast.base.evolution.operator
+       :beast.base.inference.operator:beast.base.evolution.sitemodel
+       :beast.base.evolution.substitutionmodel:beast.base.evolution.likelihood'
+    templateinfo='stratigraphic-ranges main template'>
+
+       <map name='connect' reserved='true'>beastfx.app.inputeditor.BeautiConnector</map>
+       <map name='subtemplate' reserved='true'>beastfx.app.inputeditor.BeautiSubTemplate</map>
+       <map name='Uniform'>beast.base.inference.distribution.Uniform</map>
+       <map name='Normal'>beast.base.inference.distribution.Normal</map>
+       <map name='OneOnX'>beast.base.inference.distribution.OneOnX</map>
+       <map name='LogNormal'>beast.base.inference.distribution.LogNormalDistributionModel</map>
+       <map name='Exponential'>beast.base.inference.distribution.Exponential</map>
+       <map name='Gamma'>beast.base.inference.distribution.Gamma</map>
+       <map name='Beta'>beast.base.inference.distribution.Beta</map>
+       <map name='LaplaceDistribution'>beast.base.inference.distribution.LaplaceDistribution</map>
+       <map name='InverseGamma'>beast.base.inference.distribution.InverseGamma</map>
+       <map name='prior'>beast.base.inference.distribution.Prior</map>
+
+       <beauticonfig spec='BeautiConfig'
+           inputLabelMap='beast.base.inference.MCMC.operator=Operators,
+                          beast.base.inference.MCMC.logger=Loggers,
+                          beast.base.evolution.sitemodel.SiteModel.mutationRate =Substitution Rate'
+           inlinePlugins = 'beast.base.inference.MCMC.distribution,
+                            beast.base.evolution.sitemodel.SiteModel.substModel,
+                            beast.base.inference.State.stateNode'
+           collapsedPlugins = 'beast.base.inference.MCMC.logger'
+           suppressPlugins = 'beast.base.inference.MCMC.operator,
+                              beast.base.inference.MCMC.operatorschedule,
+                              beast.base.inference.MCMC.state,
+                              beast.base.inference.MCMC.distribution,
+                              beast.base.inference.MCMC.init,
+                              beast.base.evolution.substitutionmodel.WAG.rates,
+                              beast.base.evolution.substitutionmodel.WAG.frequencies,
+                              beast.base.evolution.substitutionmodel.JTT.rates,
+                              beast.base.evolution.substitutionmodel.JTT.frequencies,
+                              beast.base.evolution.substitutionmodel.Blosum62.rates,
+                              beast.base.evolution.substitutionmodel.Blosum62.frequencies,
+                              beast.base.evolution.substitutionmodel.Dayhoff.rates,
+                              beast.base.evolution.substitutionmodel.Dayhoff.frequencies,
+                              beast.base.evolution.substitutionmodel.CPREV.rates,
+                              beast.base.evolution.substitutionmodel.CPREV.frequencies,
+                              beast.base.evolution.substitutionmodel.MTREV.rates,
+                              beast.base.evolution.substitutionmodel.MTREV.frequencies,
+                              beast.base.evolution.substitutionmodel.GTR.rates,
+                              beast.base.evolution.substitutionmodel.JukesCantor.frequencies,
+                              beast.base.inference.distribution.Prior.x,
+                              sr.math.distributions.SRMRCAPrior.tree,
+                              sr.math.distributions.SRMRCAPrior.taxonset,
+                              sr.math.distributions.SRMRCAPrior.monophyletic,
+                              sr.math.distributions.SRMRCAPrior.distr,
+                              sr.math.distributions.SRMRCAPrior.tipsonly,
+                              sr.math.distributions.SRMRCAPrior.useOriginate,
+                              sr.speciation.SRangesBirthDeathModel.tree,
+                              sr.speciation.SRangesBirthDeathModel.taxon,
+                              sr.speciation.SRangesBirthDeathModel.SAtaxon,
+                              sr.speciation.SRangesBirthDeathModel.treeWOffset,
+                              sr.speciation.SRangesBirthDeathModel.expectedN,
+                              sr.speciation.SRangesBirthDeathModel.deathRate,
+                              sr.speciation.SRangesBirthDeathModel.birthRate,
+                              sr.speciation.SRangesBirthDeathModel.samplingRate,
+                              beast.base.evolution.tree.MRCAPrior.tree,
+                              beast.base.evolution.tree.MRCAPrior.monophyletic,
+                              beast.base.evolution.tree.MRCAPrior.taxonset,
+                              beast.base.evolution.branchratemodel.UCRelaxedClockModel.tree,
+                              beast.base.evolution.branchratemodel.UCRelaxedClockModel.rateCategories,
+                              beast.base.evolution.branchratemodel.UCRelaxedClockModel.distr,
+                              beast.base.evolution.branchratemodel.RandomLocalClockModel.tree,
+                              beast.base.evolution.branchratemodel.RandomLocalClockModel.meanRate,
+                              beast.base.evolution.branchratemodel.RandomLocalClockModel.indicators,
+                              beast.base.evolution.operator.BactrianScaleOperator.indicator,
+                              beast.base.inference.Operator.weight,
+                              beast.base.inference.Logger.model'>
+
+        <panel spec='BeautiPanelConfig' panelname="Partitions" tiptext="Data Partitions"
+            path='distribution/distribution[id="likelihood"]/distribution/data'
+            hasPartitions="none" icon='2220.png.x' forceExpansion='FALSE'
+            type='beast.base.evolution.alignment.Alignment'
+        />
+
+
+        <!--
+        "aux-partitions-panels" tag has been disabled
+        to prevent MM's main subtemplate merge and having two identical menus
+        ("Add Morphological Data" and "SR Add Morphological Data").
+
+        Note: MM's LewisMK template is still merged.
+        -->
+        <mergepoint id='aux-partitions-panels-disabled'/>
+
+        <!-- molecular and morphological subtemplates -->
+        <mergepoint id='sr-align-partitions-panels'/>
+        <mergepoint id='sr-align-trait-partitions-panels'/>
+
+        <panel spec='BeautiPanelConfig' panelname="Tree" tiptext="Specify the fixing of the tree and the times at which taxa were sampled"
+            path='tree'
+            hasPartitions="Tree" icon='2.png.x' forceExpansion='TRUE'
+            isVisible='true'>
+        </panel>
+
+        <mergepoint id='aux-tipdates-panels'/>
+
+        <panel spec='BeautiPanelConfig' panelname="Site Model" tiptext="Site model and substitution model specifications"
+            path='siteModel'
+            hasPartitions="SiteModel" icon='3.png.x' forceExpansion='TRUE'
+        />
+        <mergepoint id='aux-sitemodel-panels'/>
+
+        <panel spec='BeautiPanelConfig' panelname="Clock Model" tiptext="Clock model"
+            path='branchRateModel'
+            hasPartitions="ClockModel" icon='4.png.x' forceExpansion='TRUE'
+        />
+        <mergepoint id='aux-clockmodel-panels'/>
+
+        <panel spec='BeautiPanelConfig' panelname="Initialization" tiptext="Initial state"
+            path='state/stateNode'
+            hasPartitions="none" icon='6.png.x' forceExpansion='TRUE_START_COLLAPSED'
+            isVisible='false'
+        />
+        <mergepoint id='aux-initilisation-panels'/>
+
+        <panel spec='BeautiPanelConfig' panelname="Priors" tiptext="Other priors"
+            path='distribution/distribution[id="prior"]/distribution'
+            hasPartitions="none" icon='7.png.x' forceExpansion='TRUE_START_COLLAPSED'
+            type='beast.base.inference.Distribution'
+        />
+        <mergepoint id='aux-priors-panels'/>
+        
+        <panel spec='BeautiPanelConfig' panelname="Operators" tiptext="MCMC Operator details"
+            path='operator'
+            hasPartitions="none" icon='8.png.x' forceExpansion='TRUE_START_COLLAPSED'
+            isVisible='false' buttonStatus='ADD_ONLY'
+        />
+        <mergepoint id='aux-operators-panels'/>
+
+        <panel spec='BeautiPanelConfig' panelname="MCMC" tiptext="MCMC parameters"
+            path=''
+            hasPartitions="none" icon='9.png.x' forceExpansion='TRUE'
+            />
+        <mergepoint id='aux-panels'/>
+
+
+        <mergepoint id='substModelTemplates'/>
+        <mergepoint id='clockModelTemplates'/>
+        <mergepoint id='treePriorTemplates'/>
+        <mergepoint id='parametricDistributions'/>
+        <mergepoint id='runnables'/>
+
+        <subtemplate id='RandomTree' class='sr.evolution.tree.RandomSRangeTree' mainid='RandomTree.t:$(n)'>
+            <![CDATA[
+                <plugin spec='sr.evolution.tree.RandomSRangeTree' id='RandomTree.t:$(n)' estimate='false' initial="@Tree.t:$(n)">
+                    <taxa idref='data'/>
+                    <populationModel id='ConstantPopulation0.t:$(n)' spec='ConstantPopulation'>
+                        <popSize id='randomPopSize.t:$(n)' spec='parameter.RealParameter' value='1'/>
+                    </populationModel>
+                </plugin>
+            ]]>
+        </subtemplate>
+
+        <subtemplate id='StratigraphicRangesModel' class='sr.speciation.SRangesBirthDeathModel' mainid="SRBDM.t:$(n)">
+            <![CDATA[
+                <SRangesBirthDeathModel spec="sr.speciation.SRangesBirthDeathModel" id="SRBDM.t:$(n)" tree="@Tree.t:$(n)" conditionOnRhoSampling="true">
+                    <parameter name="origin" id="originSR.t:$(n)" value ="100.0" lower="0."/>
+                    <parameter name="diversificationRate" id="diversificationRateSR.t:$(n)" value="1." lower="0."/>
+                    <parameter name="turnover" id="turnoverSR.t:$(n)" value=".5" lower="0." upper="1."/>
+                    <parameter name="samplingProportion" id="samplingProportionSR.t:$(n)" value="0.5" lower="0." upper="1."/>
+                    <parameter name="rho" id="rhoSR.t:$(n)" value="1.0" lower="0." upper = "1." estimate="false"/>
+                    <parameter name="removalProbability" id="rSR.t:$(n)" value="0." lower="0." upper="1."/>
+                </SRangesBirthDeathModel>
+            ]]>
+
+            <connect srcID='SRBDM.t:$(n)' targetID='prior' inputName='distribution' if="inposterior(SRBDM.t:$(n)) and inposterior(Tree.t:$(n)) and Tree.t:$(n)/estimate=true"/>
+        </subtemplate>
+    </beauticonfig>
+
+    <mergepoint id='misc'/>
+
+    <!-- framework for main model -->
+
+    <run spec="MCMC" id="mcmc" chainLength="1500">
+
+        <state storeEvery='5000' id='state'></state>
+
+        <distribution spec="CompoundDistribution" id="posterior">
+            <distribution spec="CompoundDistribution" id="prior"/>
+            <distribution spec="CompoundDistribution" id="likelihood"/>
+        </distribution>
+
+        <logger id='tracelog' logEvery="1000" fileName="$(filebase).log" model="@posterior" sanitiseHeaders="true" sort="smart">
+            <log idref="posterior"/>
+            <log idref="likelihood"/>
+            <log idref="prior"/>
+        </logger>
+
+        <logger id='screenlog' logEvery="1000">
+            <log idref="posterior"/>
+            <!--this ESS is computed solely based on the current BEAST run (not the chain)-->
+            <!--<ESS spec='ESS' name='log' arg="@posterior"/>-->
+            <log idref="likelihood"/>
+            <log idref="prior"/>
+        </logger>
+    </run>
+</beast>

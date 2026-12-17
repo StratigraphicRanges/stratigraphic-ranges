@@ -97,5 +97,4 @@ public class Tools {
 		}
 		return new double[]{length, nodeCount};
 	}
-
 }

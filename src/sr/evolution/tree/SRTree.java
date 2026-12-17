@@ -163,8 +163,10 @@ public class SRTree extends Tree implements TreeInterface {
                 }
             }
             if (!lastRanges.isEmpty()) {
+                /*
                 throw new RuntimeException("There are taxa with last occurrence only: " + rangeIDs(lastRanges) +
                         ". Every X_last needs a matching X_first.");
+                */
             }
             // a _first without a _last is a single-occurrence taxon
             for (StratigraphicRange range:firstRanges) {

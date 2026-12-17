@@ -1,0 +1,251 @@
+<beast version='2.0'
+    namespace='beast.app.beauti
+        :beast.pkgmgmt
+        :beast.base.core
+        :beast.base.inference
+        :beast.base.evolution.branchratemodel
+        :beast.base.evolution.speciation
+        :beast.evolution.Tree.t
+        :coalescent
+        :beast.base.util
+        :beast.base.math
+        :beast.evolution.nuc
+        :beast.base.evolution.operator
+        :beast.base.inference.operator
+        :beast.base.evolution.sitemodel
+        :beast.base.evolution.substitutionmodel
+        :beast.base.evolution.likelihood
+        :beast.evolution
+        :beast.base.math.distributions'>
+
+<mergewith point='sr-align-partitions-panels'>
+        <partitiontemplate id='StandardPartitionTemplate' spec='beastfx.app.inputeditor.BeautiSubTemplate' class='beast.base.evolution.likelihood.TreeLikelihood' mainid='mcmc'>
+
+<![CDATA[
+            <plugin spec='sr.evolution.tree.SRTree' id='Tree.t:$(n)' nodetype="sr.evolution.tree.SRNode" estimate='true'>
+                <taxonset id='TaxonSet.$(n)' spec='beast.base.evolution.alignment.TaxonSet' alignment='@$(n)' />
+            </plugin>
+
+            <plugin spec='sr.evolution.tree.RandomSRangeTree' nodetype="sr.evolution.tree.SRNode" id='RandomTree.t:$(n)' estimate='false' initial='@Tree.t:$(n)'>
+                <taxa idref='data'/>
+                <populationModel id='ConstantPopulation0.t:$(n)' spec='ConstantPopulation'>
+                    <popSize id='randomPopSize.t:$(n)' spec='parameter.RealParameter' value='1'/>
+                </populationModel>
+            </plugin>
+
+            <plugin spec='SiteModel' id="SiteModel.s:$(n)" gammaCategoryCount='0'>
+                <!--substModel will be automatically detected /-->
+                <proportionInvariant spec='parameter.RealParameter' id='proportionInvariant.s:$(n)' value='0.0' lower='0' upper='1' estimate='false'/>
+                <mutationRate spec='parameter.RealParameter' id='mutationRate.s:$(n)' value='1.0' lower="0.0" estimate='false'/>
+                <shape spec='parameter.RealParameter' id='gammaShape.s:$(n)' value='1.0' lower="0.1" estimate='false'/>
+            </plugin>
+
+            <plugin spec='ThreadedTreeLikelihood' id="treeLikelihood.$(n)">
+                <data idref="data"/>
+                <tree idref="Tree.t:$(n)"/>
+                <siteModel idref="SiteModel.s:$(n)"/>
+                <branchRateModel spec='StrictClockModel' id='StrictClock.c:$(n)'>
+                    <clock.rate id='clockRate.c:$(n)' spec='parameter.RealParameter' lower="0.0" value='1.0' estimate='false'/>
+                </branchRateModel>
+            </plugin>
+
+            <!-- Parameters priors -->
+
+            <prior id='ClockPrior.c:$(n)' x='@clockRate.c:$(n)'>
+                <Gamma name="distr" alpha="0.01" beta="100.0"/>
+            </prior>
+            <prior id='MutationRatePrior.s:$(n)' x='@mutationRate.s:$(n)'>
+                <distr spec="beast.base.inference.distribution.OneOnX"/>
+            </prior>
+            <prior id='GammaShapePrior.s:$(n)' x='@gammaShape.s:$(n)'>
+                <distr spec="beast.base.inference.distribution.Exponential" mean='1'/>
+            </prior>
+            <prior id='PropInvariantPrior.s:$(n)' x='@proportionInvariant.s:$(n)'>
+                <distr spec="beast.base.inference.distribution.Uniform" lower='0' upper='1'/>
+            </prior>
+
+            <!-- Default tree prior -->
+
+            <SRangesBirthDeathModel spec="sr.speciation.SRangesBirthDeathModel" id="SRBDM.t:$(n)" tree="@Tree.t:$(n)" conditionOnRhoSampling="true">
+                <parameter name="origin" id="originSTRRA.t:$(n)" value ="100.0" lower="0."/>
+                <parameter name="diversificationRate" id="diversificationRateSTRRA.t:$(n)" value="1." lower="0."/>
+                <parameter name="turnover" id="turnoverSTRRA.t:$(n)" value=".5" lower="0." upper="1."/>
+                <parameter name="samplingProportion" id="samplingProportionSTRRA.t:$(n)" value="0.5" lower="0." upper="1."/>
+                <parameter name="rho" id="rhoSTRRA.t:$(n)" value="1.0" lower="0." upper = "1." estimate="false"/>
+                <parameter name="removalProbability" id="rSTRRA.t:$(n)" value="0." lower="0." upper="1."/>
+            </SRangesBirthDeathModel>
+            <distribution id='originPriorSTRRA.t:$(n)' spec='beast.base.inference.distribution.Prior' x="@originSTRRA.t:$(n)">
+                <distr spec='beast.base.inference.distribution.Uniform' lower="0." upper="Infinity"/>
+            </distribution>
+            <distribution id="diversificationRatePriorSTRRA.t:$(n)" spec="beast.base.inference.distribution.Prior" x="@diversificationRateSTRRA.t:$(n)">
+                <distr spec='beast.base.inference.distribution.Uniform' lower="0." upper="Infinity"/>
+            </distribution>
+            <distribution id="turnoverPriorSTRRA.t:$(n)" spec="beast.base.inference.distribution.Prior" x="@turnoverSTRRA.t:$(n)">
+                <distr spec='beast.base.inference.distribution.Uniform' lower="0." upper="1."/>
+            </distribution>
+            <distribution id="samplingProportionPriorSTRRA.t:$(n)" spec="beast.base.inference.distribution.Prior" x="@samplingProportionSTRRA.t:$(n)">
+                <distr spec='beast.base.inference.distribution.Uniform' lower="0." upper="1."/>
+            </distribution>
+            <distribution id="srangesPriorSTRRA.t:$(n)" spec="sr.math.distributions.SRMRCAPrior">
+                <tree idref="Tree.t:$(n)" />
+                <taxonset idref="TaxonSet.$(n)" />
+            </distribution>
+            <distribution id="rhoPriorSTRRA.t:$(n)" spec="beast.base.inference.distribution.Prior" x="@rhoSTRRA.t:$(n)">
+                <distr spec='beast.base.inference.distribution.Uniform' lower="0." upper="1."/>
+            </distribution>
+
+            
+            <!-- Operators -->
+            
+            <operator id="AVMNOperator.$(n)" spec="beast.base.evolution.operator.kernel.AdaptableVarianceMultivariateNormalOperator" weight="0.1" 
+                coefficient="1.0"
+                scaleFactor="1"
+                beta="0.05"
+                initial="800"
+                burnin="400"
+                every="1" allowNonsense="true">
+                <transformations id="AVMNSumTransform.$(n)" spec="beast.base.inference.operator.kernel.Transform$LogConstrainedSumTransform" sum="1.0">
+                    <!-- frequencies -->
+                </transformations>
+                <transformations id="AVMNLogTransform.$(n)" spec="beast.base.inference.operator.kernel.Transform$LogTransform">
+                    <!-- site and substitution model parameters -->
+                </transformations>
+                <transformations id="AVMNNoTransform.$(n)" spec="beast.base.inference.operator.kernel.Transform$NoTransform">
+                    <!-- tree -->
+                </transformations>
+            </operator>
+
+            <!-- Parameter operators -->
+            
+            <operator id="proportionInvariantScaler.s:$(n)" spec="beast.base.evolution.operator.AdaptableOperatorSampler" weight="0.05">
+                <parameter idref="proportionInvariant.s:$(n)"/>
+                <operator idref="AVMNOperator.$(n)"/>
+                <operator id='proportionInvariantScalerX.s:$(n)' spec='kernel.BactrianScaleOperator' scaleFactor="0.5" weight="0.1" parameter="@proportionInvariant.s:$(n)"/>
+            </operator>
+
+            <operator id="mutationRateScaler.s:$(n)" spec="beast.base.evolution.operator.AdaptableOperatorSampler" weight="0.05">
+                <parameter idref="mutationRate.s:$(n)"/>
+                <operator idref="AVMNOperator.$(n)"/>
+                <operator id='mutationRateScalerX.s:$(n)' spec='kernel.BactrianScaleOperator' scaleFactor="0.5" weight="0.1" parameter="@mutationRate.s:$(n)"/>
+            </operator>
+
+            <operator id="gammaShapeScaler.s:$(n)" spec="beast.base.evolution.operator.AdaptableOperatorSampler" weight="0.05">
+                <parameter idref="gammaShape.s:$(n)"/>
+                <operator idref="AVMNOperator.$(n)"/>
+                <operator id='gammaShapeScalerX.s:$(n)' spec='kernel.BactrianScaleOperator' scaleFactor="0.5" weight="0.1" parameter="@gammaShape.s:$(n)"/>
+            </operator>
+            
+            <operator id="StrictClockRateScaler.c:$(n)" spec="beast.base.evolution.operator.AdaptableOperatorSampler" weight="1.5">
+                <parameter idref="clockRate.c:$(n)"/>
+                <operator idref="AVMNOperator.$(n)"/>
+                <operator id='StrictClockRateScalerX.c:$(n)' spec='kernel.BactrianScaleOperator' scaleFactor="0.75" weight="3" parameter='@clockRate.c:$(n)'/>
+            </operator>
+
+            <operator id='originScalerSTRRA.t:$(n)' spec='ScaleOperator' scaleFactor=".75" weight="3" parameter="@originSTRRA.t:$(n)"/>
+            <operator id='divRateScalerSTRRA.t:$(n)' spec='ScaleOperator' scaleFactor=".75" weight="10" parameter="@diversificationRateSTRRA.t:$(n)"/>
+            <operator id='turnoverScalerSTRRA.t:$(n)' spec='ScaleOperator' scaleFactor=".75" weight="10" parameter="@turnoverSTRRA.t:$(n)"/>
+            <operator id='samplingPScalerSTRRA.t:$(n)' spec='ScaleOperator' scaleFactor=".75" weight="10" parameter="@samplingProportionSTRRA.t:$(n)"/>
+            <operator id='rhoScalerSTRRA.t:$(n)' spec='ScaleOperator' scaleFactor=".9" weight="1" parameter="@rhoSTRRA.t:$(n)"/>
+
+            <operator id='SRLeafToSampledAncestorJump.t:$(n)' spec="sr.evolution.operators.SRLeafToSampledAncestorJump" weight="20" tree="@Tree.t:$(n)"/>
+            <operator id='SRWilsonBalding.t:$(n)' spec='sr.evolution.operators.SRWilsonBalding' weight="20" tree="@Tree.t:$(n)"/>
+            <operator id='RootScalerSTRRA.t:$(n)' spec='sa.evolution.operators.SAScaleOperator' scaleFactor=".95" weight="5" tree="@Tree.t:$(n)" rootOnly='true'/>
+            <operator id='TreeScalerSTRRA.t:$(n)' spec='sa.evolution.operators.SAScaleOperator' scaleFactor=".95" weight="10" tree="@Tree.t:$(n)"/>
+            <operator id='LeftRightChildSwapSTRRA.t:$(n)' spec='sr.evolution.operators.LeftRightChildSwap' weight="5" tree="@Tree.t:$(n)"/>
+
+            <!-- Tree log -->
+
+            <logger id="treelog.t:$(n)" logEvery="10000" fileName="$(tree).trees" mode="tree">
+                <log id="TreeWithMetaDataLogger.t:$(n)" spec="sr.evolution.tree.TreeWithMetadataLogger" tree="@Tree.t:$(n)"/>
+            </logger>
+
+            <plugin id='CountSTRRA.t:$(n)' spec='sr.evolution.tree.SampledAncestorLogger' tree='@Tree.t:$(n)'/>
+            
+            <!-- Trace log elements -->
+            <log id="TreeHeight.t:$(n)" spec="beast.base.evolution.tree.TreeHeightLogger" tree="@Tree.t:$(n)"/>
+]]>
+    
+            <connect srcID='treeLikelihood.$(n)' targetID='likelihood' inputName='distribution' if="isInitializing"/>
+            <connect srcID='SRBDM.t:$(n)' targetID='prior' inputName='distribution' if='isInitializing'/>
+            
+            <connect method="beastfx.app.inputeditor.SiteModelInputEditor.customConnector"/>
+            
+            <!-- for deciding whether to connect the mean clock rate to the AVMN operator -->
+            <connect method="beastfx.app.inputeditor.SiteModelInputEditor.avmnConnector"/>
+
+            <connect srcID='Tree.t:$(n)' targetID='state' inputName='stateNode' if='inposterior(Tree.t:$(n))'/>
+            <connect srcID='mutationRate.s:$(n)' targetID='state' inputName='stateNode' if='inlikelihood(mutationRate.s:$(n)) and mutationRate.s:$(n)/estimate=true'/>
+            <connect srcID='proportionInvariant.s:$(n)' targetID='state' inputName='stateNode' if='inlikelihood(proportionInvariant.s:$(n)) and proportionInvariant.s:$(n)/estimate=true'/>
+            <connect srcID='gammaShape.s:$(n)' targetID='state' inputName='stateNode' if='inlikelihood(gammaShape.s:$(n)) and gammaShape.s:$(n)/estimate=true'/>
+            <connect srcID='clockRate.c:$(n)' targetID='state' inputName='stateNode' if='inlikelihood(clockRate.c:$(n)) and clockRate.c:$(n)/estimate=true'/>
+            
+            <connect srcID='ClockPrior.c:$(n)' targetID='prior' inputName='distribution' if='inlikelihood(clockRate.c:$(n)) and clockRate.c:$(n)/estimate=true'/>
+            <connect srcID='MutationRatePrior.s:$(n)' targetID='prior' inputName='distribution' if='nooperator(FixMeanMutationRatesOperator) and inlikelihood(mutationRate.s:$(n)) and mutationRate.s:$(n)/estimate=true'/>
+            <connect srcID='GammaShapePrior.s:$(n)' targetID='prior' inputName='distribution' if='inlikelihood(gammaShape.s:$(n)) and gammaShape.s:$(n)/estimate=true'>Prior on gamma shape for partition s:$(n)</connect>
+            <connect srcID='PropInvariantPrior.s:$(n)' targetID='prior' inputName='distribution' if='inlikelihood(proportionInvariant.s:$(n)) and proportionInvariant.s:$(n)/estimate=true'>Prior on proportion invariant for partition s:$(n)</connect>
+            
+            <connect srcID='Tree.t:$(n)' targetID='AVMNNoTransform.$(n)' inputName='f' if='inposterior(Tree.t:$(n)) and Tree.t:$(n)/estimate=true'/>
+            <connect srcID='proportionInvariant.s:$(n)' targetID='AVMNLogTransform.$(n)' inputName='f' if='inlikelihood(proportionInvariant.s:$(n)) and proportionInvariant.s:$(n)/estimate=true'/>
+            <connect srcID='mutationRate.s:$(n)' targetID='AVMNLogTransform.$(n)' inputName='f' if='nooperator(FixMeanMutationRatesOperator) and inlikelihood(mutationRate.s:$(n)) and mutationRate.s:$(n)/estimate=true'/>
+            <connect srcID='gammaShape.s:$(n)' targetID='AVMNLogTransform.$(n)' inputName='f' if='inlikelihood(gammaShape.s:$(n)) and gammaShape.s:$(n)/estimate=true'/>
+            <connect srcID='clockRate.c:$(n)' targetID='AVMNLogTransform.$(n)' inputName='f' if='inlikelihood(clockRate.c:$(n)) and clockRate.c:$(n)/estimate=true'/> 
+
+            <connect srcID='proportionInvariantScaler.s:$(n)' targetID='mcmc' inputName='operator' if='inlikelihood(proportionInvariant.s:$(n)) and proportionInvariant.s:$(n)/estimate=true'>Scales proportion of invariant sites parameter of partition $(n)</connect>
+            <connect srcID='mutationRateScaler.s:$(n)' targetID='mcmc' inputName='operator' if='nooperator(FixMeanMutationRatesOperator) and inlikelihood(mutationRate.s:$(n)) and mutationRate.s:$(n)/estimate=true'>Scales mutation rate of partition s:$(n)</connect>
+            <connect srcID='gammaShapeScaler.s:$(n)' targetID='mcmc' inputName='operator' if='inlikelihood(gammaShape.s:$(n)) and gammaShape.s:$(n)/estimate=true'>Scales gamma shape parameter of partition s:$(n)</connect>
+            <connect srcID='StrictClockRateScaler.c:$(n)' targetID='mcmc' inputName='operator' if='inlikelihood(clockRate.c:$(n)) and clockRate.c:$(n)/estimate=true'>Scales clock rate parameter of model c:$(n)</connect>
+
+            <connect srcID='treelog.t:$(n)' targetID='mcmc' inputName='logger' if='inposterior(Tree.t:$(n)) and Tree.t:$(n)/estimate=true'/>
+
+            <connect srcID='treeLikelihood.$(n)' targetID='tracelog' inputName='log' if='inlikelihood(treeLikelihood.$(n)) and Tree.t:$(n)/estimate=true'/>
+            <connect srcID='TreeHeight.t:$(n)' targetID='tracelog' inputName='log' if='inposterior(Tree.t:$(n)) and Tree.t:$(n)/estimate=true'/>
+            <connect srcID='proportionInvariant.s:$(n)' targetID='tracelog' inputName='log' if='inposterior(proportionInvariant.s:$(n)) and proportionInvariant.s:$(n)/estimate=true'/>
+            <connect srcID='mutationRate.s:$(n)' targetID='tracelog' inputName='log' if='inlikelihood(mutationRate.s:$(n)) and mutationRate.s:$(n)/estimate=true'/>
+            <connect srcID='gammaShape.s:$(n)' targetID='tracelog' inputName='log' if='inlikelihood(gammaShape.s:$(n)) and gammaShape.s:$(n)/estimate=true'/>
+            <connect srcID='clockRate.c:$(n)' targetID='tracelog' inputName='log' if='inlikelihood(clockRate.c:$(n)) and clockRate.c:$(n)/estimate=true'/>
+
+            <connect srcID='originSTRRA.t:$(n)' targetID='SRBDM.t:$(n)' inputName='origin' if='SRBDM.t:$(n)/conditionOnRoot=false'></connect>
+
+            <connect srcID='originPriorSTRRA.t:$(n)' targetID='prior' inputName='distribution' if='inposterior(SRBDM.t:$(n)) and originSTRRA.t:$(n)/estimate=true and SRBDM.t:$(n)/conditionOnRoot=false'>prior on originSTRRA.t:$(n)</connect>
+            <connect srcID='diversificationRatePriorSTRRA.t:$(n)' targetID='prior' inputName='distribution' if='inposterior(SRBDM.t:$(n)) and diversificationRateSTRRA.t:$(n)/estimate=true'>prior on diversificationRateSTRRA.t:$(n)</connect>
+            <connect srcID='turnoverPriorSTRRA.t:$(n)' targetID='prior' inputName='distribution' if='inposterior(SRBDM.t:$(n)) and turnoverSTRRA.t:$(n)/estimate=true'>prior on turnoverSTRRA.t:$(n)</connect>
+            <connect srcID='samplingProportionPriorSTRRA.t:$(n)' targetID='prior' inputName='distribution' if='inposterior(SRBDM.t:$(n)) and samplingProportionSTRRA.t:$(n)/estimate=true'>prior on samplingProportionSTRRA.t:$(n)</connect>
+            <connect srcID='srangesPriorSTRRA.t:$(n)' targetID='prior' inputName='distribution' if='inposterior(SRBDM.t:$(n))'>sRanges prior</connect>
+            <connect srcID='rhoPriorSTRRA.t:$(n)' targetID='prior' inputName='distribution' if='inposterior(SRBDM.t:$(n)) and rhoSTRRA.t:$(n)/estimate=true'>prior on rSTRRA.t:$(n)</connect>
+
+            <connect srcID='originScalerSTRRA.t:$(n)' targetID='mcmc' inputName='operator' if='inposterior(SRBDM.t:$(n)) and originSTRRA.t:$(n)/estimate=true and SRBDM.t:$(n)/conditionOnRoot=false'/>
+            <connect srcID='divRateScalerSTRRA.t:$(n)' targetID='mcmc' inputName='operator' if='inposterior(SRBDM.t:$(n)) and diversificationRateSTRRA.t:$(n)/estimate=true'/>
+            <connect srcID='turnoverScalerSTRRA.t:$(n)' targetID='mcmc' inputName='operator' if='inposterior(SRBDM.t:$(n)) and turnoverSTRRA.t:$(n)/estimate=true'/>
+            <connect srcID='samplingPScalerSTRRA.t:$(n)' targetID='mcmc' inputName='operator' if='inposterior(SRBDM.t:$(n)) and samplingProportionSTRRA.t:$(n)/estimate=true'/>
+            <connect srcID='rhoScalerSTRRA.t:$(n)' targetID='mcmc' inputName='operator' if='inposterior(SRBDM.t:$(n)) and rhoSTRRA.t:$(n)/estimate=true'/>
+
+            <connect srcID='SRLeafToSampledAncestorJump.t:$(n)' targetID='mcmc' inputName='operator' if='inposterior(SRBDM.t:$(n)) and Tree.t:$(n)/estimate=true'/>
+            <connect srcID='SRWilsonBalding.t:$(n)' targetID='mcmc' inputName='operator' if='inposterior(SRBDM.t:$(n)) and Tree.t:$(n)/estimate=true'/>
+            <connect srcID='RootScalerSTRRA.t:$(n)' targetID='mcmc' inputName='operator' if='inposterior(SRBDM.t:$(n)) and Tree.t:$(n)/estimate=true'/>
+            <connect srcID='TreeScalerSTRRA.t:$(n)' targetID='mcmc' inputName='operator' if='inposterior(SRBDM.t:$(n)) and Tree.t:$(n)/estimate=true'/>
+            <connect srcID='LeftRightChildSwapSTRRA.t:$(n)' targetID='mcmc' inputName='operator' if='inposterior(SRBDM.t:$(n)) and Tree.t:$(n)/estimate=true'/>
+
+            <connect srcID='SRBDM.t:$(n)' targetID='tracelog' inputName='log' if='inposterior(SRBDM.t:$(n))'/>
+
+            <connect srcID='diversificationRateSTRRA.t:$(n)' targetID='state' inputName='stateNode' if='inposterior(SRBDM.t:$(n)) and diversificationRateSTRRA.t:$(n)/estimate=true'/>
+            <connect srcID='diversificationRateSTRRA.t:$(n)' targetID='tracelog' inputName='log' if='inposterior(SRBDM.t:$(n)) and diversificationRateSTRRA.t:$(n)/estimate=true'/>
+            <connect srcID='turnoverSTRRA.t:$(n)' targetID='state' inputName='stateNode' if='inposterior(SRBDM.t:$(n)) and turnoverSTRRA.t:$(n)/estimate=true'/>
+            <connect srcID='turnoverSTRRA.t:$(n)' targetID='tracelog' inputName='log' if='inposterior(SRBDM.t:$(n)) and turnoverSTRRA.t:$(n)/estimate=true'/>
+            <connect srcID='samplingProportionSTRRA.t:$(n)' targetID='state' inputName='stateNode' if='inposterior(SRBDM.t:$(n)) and samplingProportionSTRRA.t:$(n)/estimate=true'/>
+            <connect srcID='samplingProportionSTRRA.t:$(n)' targetID='tracelog' inputName='log' if='inposterior(SRBDM.t:$(n)) and samplingProportionSTRRA.t:$(n)/estimate=true'/>
+            <connect srcID='rhoSTRRA.t:$(n)' targetID='state' inputName='stateNode' if='inposterior(SRBDM.t:$(n)) and rhoSTRRA.t:$(n)/estimate=true'/>
+            <connect srcID='rhoSTRRA.t:$(n)' targetID='tracelog' inputName='log' if='inposterior(SRBDM.t:$(n)) and rhoSTRRA.t:$(n)/estimate=true'/>
+
+
+            <connect srcID='originSTRRA.t:$(n)' targetID='state' inputName='stateNode' if='inposterior(SRBDM.t:$(n)) and originSTRRA.t:$(n)/estimate=true and SRBDM.t:$(n)/conditionOnRoot=false'/>
+            <connect srcID='originSTRRA.t:$(n)' targetID='tracelog' inputName='log' if='inposterior(SRBDM.t:$(n)) and originSTRRA.t:$(n)/estimate=true and SRBDM.t:$(n)/conditionOnRoot=false'/>
+            <connect srcID='SRBDM.t:$(n)' targetID='tracelog' inputName='log' if='inposterior(SRBDM.t:$(n))'/>
+
+            <connect srcID='CountSTRRA.t:$(n)' targetID='tracelog' inputName='log' if='inposterior(SRBDM.t:$(n)) and inposterior(Tree.t:$(n))'/>
+
+            <connect srcID='RandomTree.t:$(n)' targetID='mcmc' inputName='init' if='isInitializing'/>
+        </partitiontemplate>
+
+        <alignmentProvider id="Add Alignment" spec='beastfx.app.inputeditor.BeautiAlignmentProvider' template='@StandardPartitionTemplate'/>
+</mergewith>
+</beast>

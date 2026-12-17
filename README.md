@@ -3,12 +3,16 @@
 - [Introduction](#introduction)
 - [Data](#data)
 - [Output](#output)
-- [Usage](#usage)
+- [Installation](#installation)
+- [Beauti Usage](#beauti-usage)
 - [Tree Summarization](#tree-summarization)
 - [Clade Set Comparison](#clade-set-comparison)
 - [Model Features](#model-features)
   - [Tree Encoding](#tree-encoding)
   - [Clock and Substitution Models](#clock-and-substitution-models)
+- [Test](#test)
+- [For developers](#for-developers)
+- [Beauti SR module](#beauti-sr-module)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -35,11 +39,25 @@ sRanges produces a posterior distribution of model parameters and oriented trees
 - In the macroevolution case, they are interpreted as a budding speciation model, where each child of a node is either an ancestor or descendant species.
 - In epidemiology, they are transmission trees where each child of a node is either a donor or recipient.
 
-## Installation and Usage
+## Installation
 
-You can install the latest release by adding the link https://raw.githubusercontent.com/jugne/stratigraphic-ranges/master/package.xml as a third party BEAST package repository in Beauti and installing the sRanges package that appears. 
+You can install the latest release by adding the link https://raw.githubusercontent.com/jugne/stratigraphic-ranges/master/package.xml as a third party BEAST package repository in Beauti and installing the sRanges package that appears.
 
-The Beauti template is currently not available. You can find examples of BEAST2 XML in the `examples` folder.
+You can find examples of BEAST2 XML in the `examples` folder.
+
+## Beauti Usage
+
+Start Beauti and load the main template called "SRtemplate" (menu "File" => "Template").
+
+Load alignement (menu "Add alignment").
+
+Load morphological data (menu "Add morphological data").
+
+Link trees (select all partitions then click "Link Trees").
+
+Enable tip-dates (select 'Tree' tab, then tick 'use tip dates', 'autoconfigure' and 'use everything'. Then select 'after last' and click 'ok').
+
+To open the stratigraphics ranges editor, click on the 'Edit' button in the Priors tab.
 
 ## Tree Summarization
 
@@ -172,7 +190,67 @@ Note that while trees are logged with correct node orientation, metadata should 
 
 Clock and substitution models implemented in BEAST2 are allowed.
 
+## Test
+
+### Test environment setup
+
+Install the following packages in _$HOME/.beast_ using _Beauti package manager_:
+
+- morph-models
+- sampled-ancestors
+- stratigraphic-ranges
+
+(for details about packages version, see _version.xml_ file)
+
+Clone the following repositories:
+
+- https://github.com/CompEvol/beast2 (HEAD)
+- https://github.com/CompEvol/BeastFX (HEAD)
+- https://github.com/BEAST2-Dev/BEASTLabs.git (42bde4d6dcee76c4a631e0855ce6b3e31cda129c)
+- https://github.com/CompEvol/sampled-ancestors.git (8190f50c0e8efb9aed64f025cc9620cc0c4d770e)
+- https://github.com/jugne/stratigraphic-ranges (HEAD)
+
+In _build.xml_ > _junit task_ > _test target_, edit paths below to fit your environment:
+
+```
+<pathelement path="${user.home}/.beast/2.7/SA/lib/SA.v2.1.1.jar"/>
+<pathelement path="${user.home}/.beast/2.7/MM/lib/MM.addon.jar"/>
+
+<pathelement path="${user.home}/.beast/2.7/BEAST.base/lib/BEAST.base.jar"/>
+```
+
+### Tests execution
+
+```
+$ cd stratigraphic-ranges
+$ ant test
+```
+
+Tests results will be stored in _test-reports_ folder.
+
 ## For developers
+
+### Beauti SR module
+
+This section contains implementation details of the Beauti SR module.
+
+Beauti configuration parameters for the SR model are stored in three XML files.
+
+The first file is `SRtemplate.xml`, also called `Main template`.
+It contains instructions to configure Beauti tabs and to import subtemplates.
+The other two files are `sr-align.xml`, which contains instructions to handle molecular data
+and `sr-align-trait.xml` which contains instructions to handle morphological data.
+Those last two files are called `subtemplates`.
+
+To be noted that the parameter called `srangesPriorSTRRA` in `sr-align.xml` file do not behave as a regular `Prior`.
+It has been added only to be used as an anchor in the `Priors` tab, for the stratigraphic ranges `Edit` button.
+
+Source code of the Stratigraphic ranges editor is stored in `src/sr/beauti` folder.
+One file contains the GUI code (*StratigraphicRangeDialog.java*), two files contain code for import/export operations
+(*SRExport.java* and *SRImport.java*) and one file contains code for interfacing the editor window with Beauti (*SRMRCAPriorProvider.java*).
+
+There are also two other files at different location that are involved in the interfacing between the stratigraphic ranges editor and Beauti:
+`src/sr/math/distributions/SRMRCAPrior.java` and `/beastfx/app/beauti/SRPriorInputEditor.java`.
 
 ### Repository structure
 
@@ -182,7 +260,7 @@ Pull requests are welcome. If you have major suggestions, please discuss them be
 
 ## Acknowledgements
 
-The sRanges are developed by Alexandra (Sasha) Gavryushkina and Ugne Stolz. 
+The sRanges are developed by Alexandra (Sasha) Gavryushkina and Ugne Stolz.
 
 ## License
 
