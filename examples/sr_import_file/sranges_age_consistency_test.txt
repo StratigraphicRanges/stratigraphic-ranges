@@ -1,0 +1,2 @@
+consistent_range   Delphinornis_wimani_34.71 Eretiscus_tonnii_17.28
+inconsistent_range Eretiscus_tonnii_17.28    Delphinornis_wimani_34.71
