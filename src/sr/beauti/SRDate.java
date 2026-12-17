@@ -22,7 +22,7 @@ class SRDate {
      */
     public static boolean checkRangeConsistency(String firstOccurrenceID, String lastOccurrenceID) {
 
-        if (getAge(firstOccurrenceID) < getAge(lastOccurrenceID)) {
+        if (getAge(firstOccurrenceID) > getAge(lastOccurrenceID)) {
             return false;
         } else {
             return true;

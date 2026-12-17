@@ -1,5 +1,7 @@
 package sr.beauti;
 
+import beastfx.app.util.Alert;
+
 import beast.base.core.Description;
 
 import javafx.stage.FileChooser;
@@ -53,7 +55,9 @@ public class SRImport {
 
         for (StratigraphicRange sr:sranges) {
             if (!SRDate.checkRangeConsistency(sr.getFirstOccurrenceID(), sr.getLastOccurrenceID())) {
-                throw new Exception("Age inconsistency detected. First occurrence is older than last occurrence ("+sr.getID()+")");
+                String errmsg = "Age inconsistency detected for "+sr.getID()+". Last occurrence is older than first occurrence.";
+                Alert.showMessageDialog(null, errmsg);
+                throw new Exception(errmsg);
             }
         }
 

@@ -64,6 +64,7 @@ public class SRMRCAPriorProvider implements PriorProvider {
             }
 
             TraitSet traitset = srtree.getDateTrait();
+            traitset.initAndValidate();
             SRDate.init(traitset);
 
             StratigraphicRangeDialog dlg = new StratigraphicRangeDialog(stratigraphicRanges, getTaxa(srtree, doc), doc);
